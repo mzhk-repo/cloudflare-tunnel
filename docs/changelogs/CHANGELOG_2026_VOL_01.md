@@ -54,3 +54,11 @@
 - **Change:** У `README.md` явно зафіксовано, що token-based tunnel routes налаштовуються у Cloudflare Zero Trust Dashboard, а service target має бути `http://traefik:80` замість `http://127.0.0.1:8080`.
 - **Verification:** Локальні compose-файли не містять ingress URL, бо tunnel запускається через token; runtime-перевірка має підтвердити Docker DNS доступність `traefik` у `proxy-net`.
 - **Rollback:** Повернути попередню документацію, якщо Traefik знову буде публікувати host-порт для tunnel.
+
+## [2026-12-03] — Move Swarm tunnel traffic to a dedicated overlay
+
+- **Context:** Isolate forwarded-header trust between cloudflared and Traefik while retaining VictoriaMetrics scraping.
+- **Change:** Replace cloudflared's Swarm `proxy-net` attachment with external `tunnel-net` and `monitoring_net`; preserve the existing tunnel secret and origin.
+- **Verification:** Compose rendering passed; the live task converged and became healthy. Existing DSpace, Grafana and OpenCloud HTTP responses matched baseline; VictoriaMetrics reached tunnel metrics and reported `up=1`.
+- **Risks:** The tunnel service has one replica; cloudflared can now reach services on `monitoring_net`. Both external networks must exist on subsequent deploys.
+- **Rollback:** Restore the previous cloudflared service specification and revert the network and documentation changes before removing the transit network.

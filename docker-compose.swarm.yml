@@ -5,6 +5,9 @@ services:
     pull_policy: !reset null
     env_file: !reset []
     environment: []
+    networks: !override
+      - tunnel-net
+      - monitoring-net
     command: tunnel --metrics 0.0.0.0:2000 run --token-file /run/secrets/cloudflare_tunnel_token
     secrets:
       - source: cloudflare_tunnel_token
@@ -23,3 +26,11 @@ secrets:
   cloudflare_tunnel_token:
     external: true
     name: ${CF_TUNNEL_TOKEN_SECRET_NAME:?set CF_TUNNEL_TOKEN_SECRET_NAME}
+
+networks:
+  tunnel-net:
+    external: true
+    name: ${TUNNEL_NET_NAME:-tunnel-net}
+  monitoring-net:
+    external: true
+    name: ${MONITORING_NET_NAME:-monitoring_net}

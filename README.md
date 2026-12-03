@@ -6,10 +6,10 @@
 ## Архітектура
 
 ```
-Інтернет -> Cloudflare -> cloudflared (tunnel) -> proxy-net -> Traefik -> DSpace
+Internet -> Cloudflare -> cloudflared -> tunnel-net -> Traefik -> proxy-net -> application
 ```
 
-Контейнер підключається до зовнішньої мережі `proxy-net`.
+In Swarm, cloudflared joins the external `tunnel-net` for Traefik and `monitoring_net` for VictoriaMetrics scraping. It does not join `proxy-net`. `TUNNEL_NET_NAME` and `MONITORING_NET_NAME` may override those network names; both networks must exist before deployment. The standalone Compose configuration retains its existing network.
 
 Маршрути `Public Hostname` для token-based tunnel налаштовуються в Cloudflare
 Zero Trust Dashboard. Для цього стека service target має бути:
@@ -20,7 +20,7 @@ http://traefik:80
 
 Не використовуй `http://127.0.0.1:8080`: Traefik не публікує HTTP entrypoint
 на host-порт, а cloudflared має звертатися до Traefik через Docker DNS у
-`proxy-net`.
+`tunnel-net` in Swarm.
 
 ## SOPS + age (dev)
 
